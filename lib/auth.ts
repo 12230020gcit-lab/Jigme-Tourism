@@ -7,7 +7,7 @@ function secret() { const value = process.env.AUTH_SECRET; if (!value || value.l
 export async function createSession(user: { id: string; email: string; role: "VISITOR" | "ADMIN" }) {
   const token = await new SignJWT({ email: user.email, role: user.role }).setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setIssuedAt().setExpirationTime("7d").sign(secret());
   const forwardedProtocol = (await headers()).get("x-forwarded-proto")?.split(",")[0].trim();
-  const secure = forwardedProtocol === "https" || (!forwardedProtocol && process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") === true);
+  const secure = forwardedProtocol === "https";
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure, sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 7 });
 }
 export async function getSession() {

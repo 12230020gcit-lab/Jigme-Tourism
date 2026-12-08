@@ -1,4 +1,6 @@
-﻿import { GalleryViewer } from "@/components/gallery-viewer";
+import Image from "next/image";
+import { GalleryViewer } from "@/components/gallery-viewer";
+import { imageUrl } from "@/lib/image-url";
 export const metadata = { title: "Bhutan photo gallery", description: "Explore Bhutan's dzongs, monasteries, festivals, landscapes and people." };
 const source = [
   ["paro-taktsang.jpg", "Paro Taktsang, Tiger's Nest", "Monasteries"],
@@ -29,8 +31,9 @@ const credits = [
   ["Trongsa Dzong.jpg", "WindHorse", "CC BY-SA 1.0", "https://commons.wikimedia.org/wiki/File:Trongsa_Dzong.jpg"],
 ];
 export default function Gallery() {
- return <main><section className="inner-hero"><div className="eyebrow light"><span/> BHUTAN IN PICTURES</div><h1>Explore the<br/><em>gallery.</em></h1><p>Every photograph here shows a place or cultural scene in Bhutan. Select any image to open the full-size viewer.</p></section><section className="inner-content"><GalleryViewer photos={source}/><section id="photo-credits" className="photo-credits"><h2>Photo credits</h2><p>Photos are shared under the licenses listed below. Each link opens the original Wikimedia Commons file page.</p><ul>{credits.map(([file,author,license,url])=><li key={file}><a href={url} target="_blank" rel="noreferrer">{file}</a> — {author}, {license}</li>)}</ul></section></section></main>;
+ return <main className="gallery-page"><section className="gallery-page-hero"><Image src={imageUrl("/images/bhutan/bhutanese-mask-dance.jpg",1800)} alt="Bhutanese dancers performing in traditional festival dress" fill priority sizes="100vw"/><div className="gallery-page-hero-shade"/><div className="gallery-page-hero-copy"><p className="gallery-page-eyebrow">BHUTAN IN PICTURES</p><h1>Explore the gallery</h1><p>Discover Bhutan through its dzongs, monasteries, festivals, landscapes and people. Select any photograph to view it in detail.</p></div></section><section className="inner-content gallery-page-content"><GalleryViewer photos={source}/></section></main>;
 }
+
 
 
 

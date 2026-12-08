@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { FormEvent, useState } from "react";
 
 export function ReviewForm() {
@@ -24,12 +24,13 @@ export function ReviewForm() {
     <div className="form-grid">
       <Field label="Your name"><input name="customerName" required minLength={2} maxLength={100} autoComplete="name" /></Field>
       <Field label="Country"><input name="country" required minLength={2} maxLength={100} autoComplete="country-name" /></Field>
-      <Field label="Rating"><select name="rating" required defaultValue="5"><option value="5">5 – Excellent</option><option value="4">4 – Very good</option><option value="3">3 – Good</option><option value="2">2 – Fair</option><option value="1">1 – Poor</option></select></Field>
+      <Field label="Rating"><select name="rating" required defaultValue="5"><option value="5">5  -  Excellent</option><option value="4">4  -  Very good</option><option value="3">3  -  Good</option><option value="2">2  -  Fair</option><option value="1">1  -  Poor</option></select></Field>
       <Field label="Tour or package (optional)"><input name="packageName" maxLength={160} /></Field>
       <Field label="Your review" full><textarea name="text" required minLength={20} maxLength={3000} rows={5} /></Field>
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <button className="form-submit" type="submit" disabled={busy}><span>{busy ? "Sending review…" : "Submit review"}</span><span>↗</span></button>
+    <button className="form-submit" type="submit" disabled={busy}><span>{busy ? "Sending review..." : "Submit review"}</span><span> → </span></button>
   </form>;
 }
 function Field({ label, children, full = false }: { label: string; children: React.ReactNode; full?: boolean }) { return <div className={full ? "field full" : "field"}><label>{label}</label>{children}</div>; }
+

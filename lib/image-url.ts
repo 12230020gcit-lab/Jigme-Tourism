@@ -1,0 +1,1 @@
+export const imageUrl = (id: string, _width = 1000) => (id.startsWith("/images/bhutan/") || (id.startsWith("/uploads/") && !id.includes(".."))) ? id : "/images/bhutan/paro-taktsang.jpg";

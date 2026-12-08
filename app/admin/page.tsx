@@ -1,27 +1,24 @@
-import {redirect} from "next/navigation";
-import {getSession} from "@/lib/auth";
-import {prisma} from "@/lib/prisma";
-import {AdminInquiries} from "@/components/admin-inquiries";
-import {AdminContactMessages} from "@/components/admin-contact";
-import {AdminContentManager} from "@/components/admin-content";
-import {AdminReviews} from "@/components/admin-reviews";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { LogoutButton } from "@/components/logout-button";
+import { AdminInquiries } from "@/components/admin-inquiries";
+import { AdminContactMessages } from "@/components/admin-contact";
+import { AdminContentManager } from "@/components/admin-content";
+import { AdminReviews } from "@/components/admin-reviews";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-export const metadata={title:"Inquiry dashboard"};
-type TourRow={slug:string;name:string;duration:string;destinations:string[];summary:string;highlights:string[];image:string;published:boolean;itinerary:unknown};
-
-export default async function AdminPage(){
-  const session=await getSession();if(session?.role!=="ADMIN")redirect("/login");
-  const [total,newCount,confirmed,completed,messagesCount,inquiries,messages,destinations,tours,reviews]=await Promise.all([
-    prisma.bookingInquiry.count(),prisma.bookingInquiry.count({where:{status:"NEW"}}),
-    prisma.bookingInquiry.count({where:{status:"CONFIRMED"}}),prisma.bookingInquiry.count({where:{status:"COMPLETED"}}),
-    prisma.contactMessage.count({where:{handled:false}}),
-    prisma.bookingInquiry.findMany({orderBy:{createdAt:"desc"},take:100,include:{tourPackage:true}}),
-    prisma.contactMessage.findMany({orderBy:{createdAt:"desc"},take:100}),
-    prisma.destination.findMany({orderBy:{name:"asc"},select:{slug:true,name:true,region:true,summary:true,description:true,image:true,published:true}}),
-    prisma.tourPackage.findMany({orderBy:{name:"asc"},select:{slug:true,name:true,duration:true,destinations:true,summary:true,highlights:true,image:true,published:true,itinerary:true}}),
-    prisma.review.findMany({orderBy:{createdAt:"desc"},take:100,select:{id:true,customerName:true,country:true,rating:true,packageName:true,text:true,published:true,createdAt:true}})
+export const metadata = { title: "Admin dashboard" };
+export default async function AdminPage() {
+  const session = await getSession();
+  if (!session) redirect("/login?next=%2Fadmin");
+  if (session.role !== "ADMIN") return <main className="inner-content"><section className="login-panel"><h1>Admin access required</h1><p>You are signed in as {session.email}, but this account does not have admin access.</p><p><Link href="/login?next=%2Fadmin">Sign in with the admin account</Link></p><LogoutButton /></section></main>;
+  const [inquiries, contacts, reviews, destinations, tours] = await Promise.all([
+    prisma.bookingInquiry.findMany({ include: { tourPackage: { select: { name: true } } }, orderBy: { createdAt: "desc" } }),
+    prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.review.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.destination.findMany({ orderBy: { name: "asc" } }),
+    prisma.tourPackage.findMany({ orderBy: { name: "asc" } }),
   ]);
-  const destinationEntries=destinations as unknown as Record<string,string|boolean|string[]>[];
-  const tourEntries=(tours as TourRow[]).map((t:TourRow)=>({...t,itinerary:Array.isArray(t.itinerary)?t.itinerary.map(String):[]})) as unknown as Record<string,string|boolean|string[]>[];
-  return <main><section className="inner-hero"><div className="eyebrow light"><span/> JIGME BHUTAN TOURISM - ADMIN</div><h1>Inquiry<br/><em>dashboard.</em></h1><p>Manage guest inquiries, messages, reviews, destinations and journeys shown on your website.</p></section><section className="inner-content"><div className="admin-stats">{[["All inquiries",total],["New",newCount],["Confirmed",confirmed],["Completed",completed],["Unread messages",messagesCount]].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div><h2 className="admin-section-title">Destinations and tour packages</h2><AdminContentManager destinations={destinationEntries} tours={tourEntries}/><h2 className="admin-section-title">Recent travel inquiries</h2><AdminInquiries rows={inquiries}/><h2 className="admin-section-title">Guest reviews</h2><AdminReviews rows={reviews}/><h2 className="admin-section-title">General messages</h2><AdminContactMessages rows={messages}/></section></main>;
+  return <main className="admin-dashboard"><section className="inner-hero"><div className="eyebrow light"><span/> JIGME BHUTAN TOURISM</div><h1>Admin dashboard</h1><p>Manage inquiries, website content, reviews and messages.</p><p>Signed in as {session.email}</p><LogoutButton /></section><section className="inner-content"><div className="admin-stats"><article className="admin-card"><h3>{inquiries.length}</h3><p>Trip inquiries</p></article><article className="admin-card"><h3>{contacts.length}</h3><p>Contact messages</p></article><article className="admin-card"><h3>{reviews.length}</h3><p>Guest reviews</p></article><article className="admin-card"><h3>{destinations.length}</h3><p>Destinations</p></article><article className="admin-card"><h3>{tours.length}</h3><p>Tour packages</p></article></div><h2 className="admin-section-title">Trip inquiries</h2><AdminInquiries rows={inquiries}/><h2 className="admin-section-title">Website content</h2><AdminContentManager destinations={destinations} tours={tours}/><h2 className="admin-section-title">Guest reviews</h2><AdminReviews rows={reviews}/><h2 className="admin-section-title">Contact messages</h2><AdminContactMessages rows={contacts}/></section></main>;
 }
